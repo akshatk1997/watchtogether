@@ -96,12 +96,15 @@ onAuthStateChanged(auth, (user) => {
     currentName = user.displayName || user.email || "Cinema Fan";
     userBadge.textContent = currentName;
     handlePostAuth();
-  } else if (localStorage.getItem("wt_guest_active") === "1" && currentUid) {
+  } else {
+    if (!currentUid) {
+      currentUid = "guest_" + Math.random().toString(36).substring(2, 10);
+      localStorage.setItem("wt_guest_uid", currentUid);
+    }
+    localStorage.setItem("wt_guest_active", "1");
     currentName = "Guest";
     userBadge.textContent = "Guest";
     handlePostAuth();
-  } else {
-    showView(authView);
   }
 });
 

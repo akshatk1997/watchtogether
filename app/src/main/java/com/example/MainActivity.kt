@@ -155,29 +155,24 @@ private fun WatchTogetherRoot(
     onConsumePendingRoomCode: () -> Unit,
     onRequestPip: () -> Unit
 ) {
+    val context = LocalContext.current
     val auth = Firebase.auth
     val currentUser by auth.authStateFlow()
         .collectAsStateWithLifecycle(initialValue = auth.currentUser)
     val guestUid by GuestSession.guestUid.collectAsStateWithLifecycle()
 
     val user = currentUser
-    val activeUid = user?.uid ?: guestUid
-    if (activeUid == null) {
-        WatchTogetherTheme(darkTheme = true) {
-            AuthScreen(onAuthSuccess = {})
-        }
-    } else {
-        key(activeUid) {
-            AuthenticatedWatchTogetherApp(
-                currentUserId = activeUid,
-                userDisplayName = user?.displayName ?: if (guestUid != null) "Guest" else "Cinema Fan",
-                userEmail = user?.email,
-                isInPipMode = isInPipMode,
-                pendingRoomCode = pendingRoomCode,
-                onConsumePendingRoomCode = onConsumePendingRoomCode,
-                onRequestPip = onRequestPip
-            )
-        }
+    val activeUid = user?.uid ?: guestUid ?: GuestSession.enterGuestMode(context)
+    key(activeUid) {
+        AuthenticatedWatchTogetherApp(
+            currentUserId = activeUid,
+            userDisplayName = user?.displayName ?: if (user == null) "Guest" else "Cinema Fan",
+            userEmail = user?.email,
+            isInPipMode = isInPipMode,
+            pendingRoomCode = pendingRoomCode,
+            onConsumePendingRoomCode = onConsumePendingRoomCode,
+            onRequestPip = onRequestPip
+        )
     }
 }
 
